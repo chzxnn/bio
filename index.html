@@ -36,8 +36,9 @@
 
     <main class="container">
         <div class="avatar-wrap">
-            <img src="https://cdn.discordapp.com/attachments/1509910290467389562/1576242315159273512/07622e0d34e7e2a9194071c80c7d2f25.jpg?ex=6b0c358d&is=6b0ae40d&hm=76a53fc43524da24c9bb6f11f30dae28ad84c168b84b975f03b84cda5c1223b1&"
-                 alt="CYORI Profile" class="profile-img" width="132" height="132">
+            <img id="profile-img"
+                 src="https://cdn.discordapp.com/attachments/1509910290467389562/1576242315159273512/07622e0d34e7e2a9194071c80c7d2f25.jpg?ex=6b0c358d&is=6b0ae40d&hm=76a53fc43524da24c9bb6f11f30dae28ad84c168b84b975f03b84cda5c1223b1&"
+                 alt="chzxn_ profile" class="profile-img" width="132" height="132">
         </div>
 
         <h1>NX NZME .</h1>
@@ -70,6 +71,41 @@
 
         <div class="footer">© 2026 NX NZME | Bio website<br>All Rights Reserved.</div>
     </main>
+
+    <!-- ดึงรูปโปรไฟล์จาก Discord ผ่าน Lanyard -->
+    <script>
+        (() => {
+            const DISCORD_ID = '1073626257645908040';
+            const img = document.getElementById('profile-img');
+            if (!img) return;
+
+            const defaultAvatar = (id) => {
+                try {
+                    const index = Number((BigInt(id) >> 22n) % 6n);
+                    return `https://cdn.discordapp.com/embed/avatars/${index}.png`;
+                } catch {
+                    return 'https://cdn.discordapp.com/embed/avatars/0.png';
+                }
+            };
+
+            fetch(`https://api.lanyard.rest/v1/users/${DISCORD_ID}`)
+                .then((res) => res.json())
+                .then((json) => {
+                    const user = json && json.success && json.data && json.data.discord_user;
+                    if (!user) return;
+
+                    img.src = user.avatar
+                        ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${user.avatar.startsWith('a_') ? 'gif' : 'png'}?size=256`
+                        : defaultAvatar(user.id);
+
+                    const name = user.global_name || user.display_name || user.username;
+                    if (name) img.alt = `${name} profile`;
+                })
+                .catch(() => {
+                    /* ใช้รูปเดิมเป็น fallback ถ้าดึงจาก Lanyard ไม่สำเร็จ */
+                });
+        })();
+    </script>
 
 </body>
 </html>
